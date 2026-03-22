@@ -5,11 +5,20 @@ const EMOJI_REGEX = /\p{Emoji_Presentation}|\p{Extended_Pictographic}|\u200d|\uf
 export function runPipeline(text: string, config: PluginConfig): string {
   if (!text) return text;
 
-  let result = text;
+  const lines = text.split("\n");
+  const resultLines: string[] = [];
 
-  if (config.stripEmojis) {
-    result = result.replace(EMOJI_REGEX, "");
+  for (const line of lines) {
+    let processedLine = line;
+
+    if (config.stripEmojis) {
+      processedLine = processedLine.replace(EMOJI_REGEX, "");
+    }
+
+    resultLines.push(processedLine);
   }
+
+  const result = resultLines.join("\n");
 
   if (text.trim().length > 0 && result.trim().length === 0) {
     return "[Only emojis received and redacted by opencode-fmt]";
