@@ -29,6 +29,8 @@ describe("Plugin Entry (index.ts)", () => {
 
 	beforeEach(() => {
 		spyOn(fsp, "appendFile").mockResolvedValue(undefined as undefined);
+		spyOn(fs, "mkdirSync").mockImplementation(() => undefined);
+		spyOn(fs, "writeFileSync").mockImplementation(() => undefined);
 		spyOn(fs, "existsSync");
 		spyOn(fs, "readFileSync");
 	});
@@ -53,15 +55,19 @@ describe("Plugin Entry (index.ts)", () => {
 		);
 	});
 
-	test("throws error when initializing with missing config", async () => {
+	test("initializes with default config when config.json is missing", async () => {
 		spyOn(fs, "existsSync").mockReturnValue(false);
 
-		await expect(OpenCodeFmt(mockInput as PluginInput)).rejects.toThrow(
-			/Configuration file "config.json" is missing/,
-		);
+		const hooks = await OpenCodeFmt(mockInput as PluginInput);
 
-		expect(fsp.appendFile).toHaveBeenCalledWith(
-			expect.stringContaining("opencode-fmt.log"),
+		expect(hooks).toBeDefined();
+		expect(fs.writeFileSync).toHaveBeenCalledWith(
+			expect.stringContaining("config.json"),
+			expect.stringContaining("stripEmojis"),
+			"utf-8",
+		);
+		expect(fsp.appendFile).not.toHaveBeenCalledWith(
+			expect.anything(),
 			expect.stringContaining("FATAL STARTUP ERROR"),
 		);
 	});

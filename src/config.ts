@@ -1,24 +1,40 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+
 export interface PluginConfig {
 	stripEmojis: boolean;
 	alignTables: boolean;
 	concealmentAware: boolean;
 	logging: boolean;
 }
+
 export const DEFAULT_CONFIG: PluginConfig = {
 	stripEmojis: true,
 	alignTables: true,
 	concealmentAware: true,
 	logging: false,
 };
-export function loadConfig(pluginDir: string): PluginConfig {
-	const configPath = path.join(pluginDir, "config.json");
+
+export function getConfigDir(): string {
+	const configDir = path.join(os.homedir(), ".config", "opencode", "fmt");
+	fs.mkdirSync(configDir, { recursive: true });
+	return configDir;
+}
+
+export function loadConfig(): PluginConfig {
+	const configDir = getConfigDir();
+	const configPath = path.join(configDir, "config.json");
+
 	if (!fs.existsSync(configPath)) {
-		throw new Error(
-			`[opencode-fmt] Configuration file "config.json" is missing. Please create it in the project root.`,
+		fs.writeFileSync(
+			configPath,
+			JSON.stringify(DEFAULT_CONFIG, null, "\t"),
+			"utf-8",
 		);
+		return { ...DEFAULT_CONFIG };
 	}
+
 	let rawConfig: Record<string, unknown> = {};
 	try {
 		const fileContent = fs.readFileSync(configPath, "utf-8");
@@ -33,6 +49,7 @@ export function loadConfig(pluginDir: string): PluginConfig {
 			`[opencode-fmt] Failed to parse config.json: ${err instanceof Error ? err.message : String(err)}`,
 		);
 	}
+
 	const finalConfig: PluginConfig = { ...DEFAULT_CONFIG };
 	for (const [key, value] of Object.entries(rawConfig)) {
 		if (typeof value === "object" && value !== null && !Array.isArray(value)) {
