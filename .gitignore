@@ -3,3 +3,4 @@ bun.lock
 dist
 *.log
 config.json
+coverage
