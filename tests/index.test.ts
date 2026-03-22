@@ -1,4 +1,12 @@
-import { describe, test, expect, spyOn, beforeEach, afterEach, mock } from "bun:test";
+import {
+  describe,
+  test,
+  expect,
+  spyOn,
+  beforeEach,
+  afterEach,
+  mock,
+} from "bun:test";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import { OpenCodeFmt } from "../src/index";
@@ -11,7 +19,7 @@ describe("Plugin Entry (index.ts)", () => {
     project: {} as any,
     worktree: "",
     serverUrl: new URL("http://localhost"),
-    $: {} as any
+    $: {} as any,
   };
 
   beforeEach(() => {
@@ -26,76 +34,109 @@ describe("Plugin Entry (index.ts)", () => {
 
   test("initializes successfully with a valid config", async () => {
     spyOn(fs, "existsSync").mockReturnValue(true);
-    spyOn(fs, "readFileSync").mockReturnValue(JSON.stringify(DEFAULT_CONFIG));
+    spyOn(fs, "readFileSync").mockReturnValue(
+      JSON.stringify({ ...DEFAULT_CONFIG, logging: true }),
+    );
 
     const hooks = await OpenCodeFmt(mockInput);
-    
+
     expect(hooks).toBeDefined();
     expect(typeof hooks["experimental.text.complete"]).toBe("function");
     expect(fsp.appendFile).toHaveBeenCalledWith(
       expect.stringContaining("opencode-fmt.log"),
-      expect.stringContaining("Plugin Started")
+      expect.stringContaining("Plugin Started"),
     );
   });
 
   test("throws error when initializing with missing config", async () => {
     spyOn(fs, "existsSync").mockReturnValue(false);
 
-    await expect(OpenCodeFmt(mockInput)).rejects.toThrow(/Configuration file "config.json" is missing/);
-    
+    await expect(OpenCodeFmt(mockInput)).rejects.toThrow(
+      /Configuration file "config.json" is missing/,
+    );
+
     expect(fsp.appendFile).toHaveBeenCalledWith(
       expect.stringContaining("opencode-fmt.log"),
-      expect.stringContaining("FATAL STARTUP ERROR")
+      expect.stringContaining("FATAL STARTUP ERROR"),
     );
   });
 
   test("hook processes text and strips emojis", async () => {
     spyOn(fs, "existsSync").mockReturnValue(true);
-    spyOn(fs, "readFileSync").mockReturnValue(JSON.stringify({ stripEmojis: true }));
+    spyOn(fs, "readFileSync").mockReturnValue(
+      JSON.stringify({ stripEmojis: true, logging: true }),
+    );
 
     const hooks = await OpenCodeFmt(mockInput);
     const textHook = hooks["experimental.text.complete"] as Function;
 
     const hookOutput = { text: "Hello 🚀 World" };
-    
+
     await textHook({}, hookOutput);
 
     expect(hookOutput.text).toBe("Hello  World");
     expect(fsp.appendFile).toHaveBeenCalledWith(
       expect.stringContaining("opencode-fmt.log"),
-      expect.stringContaining("Raw: \"Hello 🚀 World\" | Cleaned: \"Hello  World\"")
+      expect.stringContaining("| Duration: "),
+    );
+    expect(fsp.appendFile).toHaveBeenCalledWith(
+      expect.stringContaining("opencode-fmt.log"),
+      expect.stringContaining(
+        'Raw: "Hello 🚀 World" | Cleaned: "Hello  World"',
+      ),
     );
   });
 
   test("hook processes clean text without emitting 'Cleaned' log", async () => {
     spyOn(fs, "existsSync").mockReturnValue(true);
-    spyOn(fs, "readFileSync").mockReturnValue(JSON.stringify({ stripEmojis: true }));
+    spyOn(fs, "readFileSync").mockReturnValue(
+      JSON.stringify({ stripEmojis: true, logging: true }),
+    );
 
     const hooks = await OpenCodeFmt(mockInput);
     const textHook = hooks["experimental.text.complete"] as Function;
 
     const hookOutput = { text: "No emojis here" };
-    
+
     await textHook({}, hookOutput);
 
     expect(hookOutput.text).toBe("No emojis here");
     expect(fsp.appendFile).toHaveBeenCalledWith(
       expect.stringContaining("opencode-fmt.log"),
-      expect.stringContaining("Response: \"No emojis here\"")
+      expect.stringContaining('Response: "No emojis here"'),
     );
   });
 
-  test("hook logs performance metrics when logMetrics is true", async () => {
+  test("does not log anything when logging is false", async () => {
     spyOn(fs, "existsSync").mockReturnValue(true);
-    spyOn(fs, "readFileSync").mockReturnValue(JSON.stringify({ logMetrics: true }));
-    const consoleSpy = spyOn(console, "log").mockImplementation(() => {});
+    spyOn(fs, "readFileSync").mockReturnValue(
+      JSON.stringify({ logging: false }),
+    );
+
+    const hooks = await OpenCodeFmt(mockInput);
+    const appendSpy = fsp.appendFile as any;
+    appendSpy.mockClear();
+
+    const textHook = hooks["experimental.text.complete"] as Function;
+    await textHook({}, { text: "Hello" });
+
+    expect(fsp.appendFile).not.toHaveBeenCalled();
+  });
+
+  test("hook logs performance metrics when logging is true", async () => {
+    spyOn(fs, "existsSync").mockReturnValue(true);
+    spyOn(fs, "readFileSync").mockReturnValue(
+      JSON.stringify({ logging: true }),
+    );
 
     const hooks = await OpenCodeFmt(mockInput);
     const textHook = hooks["experimental.text.complete"] as Function;
-    
+
     await textHook({}, { text: "Hello" });
 
-    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("[opencode-fmt] Processed in"));
+    expect(fsp.appendFile).toHaveBeenCalledWith(
+      expect.stringContaining("opencode-fmt.log"),
+      expect.stringContaining("Duration:"),
+    );
   });
 });
-

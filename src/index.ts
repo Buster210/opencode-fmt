@@ -11,46 +11,47 @@ const __dirname = path.dirname(__filename);
 const PLUGIN_DIR = path.join(__dirname, "..");
 
 export const OpenCodeFmt: Plugin = async (input) => {
-  const logPath = path.join(PLUGIN_DIR, "opencode-fmt.log");
+	const logPath = path.join(PLUGIN_DIR, "opencode-fmt.log");
 
-  let config: PluginConfig;
-  try {
-    config = loadConfig(PLUGIN_DIR);
-    const bootMsg = `[opencode-fmt] ${new Date().toLocaleString()} | Plugin Started | Config: ${JSON.stringify(config)}\n`;
-    await fs.appendFile(logPath, bootMsg).catch(() => { });
-  } catch (err) {
-    const fatalMsg = `[opencode-fmt] ${new Date().toLocaleString()} | FATAL STARTUP ERROR: ${err instanceof Error ? err.message : String(err)}\n`;
-    await fs.appendFile(logPath, fatalMsg).catch(() => { });
-    throw err;
-  }
+	let config: PluginConfig;
+	try {
+		config = loadConfig(PLUGIN_DIR);
+		if (config.logging) {
+			const bootMsg = `[opencode-fmt] ${new Date().toLocaleString()} | Plugin Started | Config: ${JSON.stringify(config)}\n`;
+			await fs.appendFile(logPath, bootMsg).catch(() => {});
+		}
+	} catch (err) {
+		const fatalMsg = `[opencode-fmt] ${new Date().toLocaleString()} | FATAL STARTUP ERROR: ${err instanceof Error ? err.message : String(err)}\n`;
+		await fs.appendFile(logPath, fatalMsg).catch(() => {});
+		throw err;
+	}
 
-  return {
-    "experimental.text.complete": async (_hookInput, hookOutput) => {
-      const rawText = hookOutput.text || "";
+	return {
+		"experimental.text.complete": async (_hookInput, hookOutput) => {
+			const rawText = hookOutput.text || "";
 
-      const processedText = measureExecution(
-        () => runPipeline(rawText, config),
-        "Processed",
-        config?.logMetrics
-      );
+			const { result: processedText, duration } = measureExecution(() =>
+				runPipeline(rawText, config),
+			);
 
-      hookOutput.text = processedText;
+			hookOutput.text = processedText;
 
-      try {
-        const timestamp = new Date().toLocaleString();
-        let logMsg = "";
+			if (config.logging) {
+				try {
+					const timestamp = new Date().toLocaleString();
+					let logMsg = "";
 
-        if (rawText === processedText) {
-          logMsg = `[opencode-fmt] ${timestamp} | Hook triggered | Response: ${JSON.stringify(rawText)}\n`;
-        } else {
-          logMsg = `[opencode-fmt] ${timestamp} | Hook triggered | Raw: ${JSON.stringify(rawText)} | Cleaned: ${JSON.stringify(processedText)}\n`;
-        }
+					if (rawText === processedText) {
+						logMsg = `[opencode-fmt] ${timestamp} | Duration: ${duration}ms | Hook triggered | Response: ${JSON.stringify(rawText)}\n`;
+					} else {
+						logMsg = `[opencode-fmt] ${timestamp} | Duration: ${duration}ms | Hook triggered | Raw: ${JSON.stringify(rawText)} | Cleaned: ${JSON.stringify(processedText)}\n`;
+					}
 
-        fs.appendFile(logPath, logMsg).catch(() => { });
-      } catch (_) { }
-    }
-  } as Hooks;
+					fs.appendFile(logPath, logMsg).catch(() => {});
+				} catch (_) {}
+			}
+		},
+	} as Hooks;
 };
 
 export default OpenCodeFmt;
-

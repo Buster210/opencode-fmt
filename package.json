@@ -1,27 +1,27 @@
 {
-  "name": "opencode-fmt",
-  "version": "0.1.0",
-  "type": "module",
-  "main": "dist/index.js",
-  "exports": {
-    ".": "./dist/index.js"
-  },
-  "private": true,
-  "packageManager": "bun@1.3.11",
-  "scripts": {
-    "dev": "bun run src/index.ts",
-    "build": "bun build src/index.ts --outfile=dist/index.js --target=node --format=esm --external=@opencode-ai/plugin",
+	"name": "opencode-fmt",
+	"version": "0.1.0",
+	"type": "module",
+	"main": "dist/index.js",
+	"exports": {
+		".": "./dist/index.js"
+	},
+	"private": true,
+	"packageManager": "bun@1.3.11",
+	"scripts": {
+		"dev": "bun run src/index.ts",
+		"build": "bun build src/index.ts --outfile=dist/index.js --target=node --format=esm --external=@opencode-ai/plugin",
 
-    "test": "bun test",
-    "test:coverage": "bun test --coverage"
-  },
-  "devDependencies": {
-    "@opencode-ai/plugin": "^1.2.27",
-    "@types/bun": "^1.3.11",
-    "@types/node": "^25.5.0",
-    "typescript": "5.9.3"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
-  }
+		"test": "bun test",
+		"test:coverage": "bun test --coverage"
+	},
+	"devDependencies": {
+		"@opencode-ai/plugin": "^1.2.27",
+		"@types/bun": "^1.3.11",
+		"@types/node": "^25.5.0",
+		"typescript": "5.9.3"
+	},
+	"peerDependencies": {
+		"typescript": "^5"
+	}
 }
