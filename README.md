@@ -33,7 +33,7 @@ Add the plugin name to your OpenCode config file `plugins` section in `~/.config
 
 ### Configuration
 
-Create a `config.json` in your plugin root directory. The plugin only accepts a **flat** structure or top-level arrays. No nested objects are permitted.
+The plugin automatically initializes a default configuration at `~/.config/opencode/fmt/config.json` on its first run if it doesn't already exist.
 
 ```json
 {
@@ -45,14 +45,14 @@ Create a `config.json` in your plugin root directory. The plugin only accepts a 
 ```
 
 > [!NOTE]
-> Top-level arrays and unknown keys in `config.json` are accepted for forward compatibility, but current core behavior only uses the documented keys below. Nested objects are strictly prohibited.
+> All configuration keys are **booleans**. Top-level arrays and unknown keys in `config.json` are accepted for forward compatibility, but current core behavior only uses the documented keys below. Nested objects are strictly prohibited.
 
-| Key | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `stripEmojis` | `boolean` | `true` | Removes all emojis from the output. |
-| `alignTables` | `boolean` | `true` | Dynamically aligns Markdown tables for visual consistency. |
-| `concealmentAware` | `boolean` | `true` | Accounts for hidden markdown markers (e.g. `**`, `_`) in column widths. |
-| `logging` | `boolean` | `false` | Enables duration and raw/clean output logging to `opencode-fmt.log`. |
+| Key | Default | Description |
+| :--- | :--- | :--- |
+| `stripEmojis` | `true` | Removes all emojis from the output. |
+| `alignTables` | `true` | Dynamically aligns Markdown tables for visual consistency. |
+| `concealmentAware` | `true` | Accounts for hidden markdown markers (e.g. `**`, `_`) in column widths. |
+| `logging` | `false` | Enables duration and raw/clean output logging to `opencode-fmt.log`. |
 
 ---
 
@@ -99,7 +99,7 @@ This plugin is governed by strict technical rules to preserve its performance:
 
 1. **AST-Free Processing:** No heavyweight parsing into an Abstract Syntax Tree.
 2. **Zero Runtime Dependencies:** Built purely on native Bun/Node APIs and the core plugin hook.
-3. **Flat Config:** No nested objects are allowed in `config.json` to prevent parsing overhead. Top-level arrays are permitted for list-based features. Any unknown keys are merged but ignored by core logic.
+3. **Flat Config:** No nested objects are allowed in `config.json` to prevent parsing overhead. The configuration is stored in `~/.config/opencode/fmt/config.json`. Top-level arrays are permitted for list-based features. Any unknown keys are merged but ignored by core logic.
 4. **Diff Stability:** Non-target text (pure paragraphs) is preserved byte-for-byte in the output.
 
 ---
