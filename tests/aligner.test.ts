@@ -30,6 +30,49 @@ describe("Table Aligner", () => {
 	test("handles empty input", () => {
 		expect(alignTable([])).toEqual([]);
 	});
+
+	test("preserves center alignment", () => {
+		const input = ["| Item | Amount |", "|:---:|----:|", "| a | long |"];
+		const result = alignTable(input);
+		expect(result[0]).toBe("| Item | Amount |");
+		expect(result[1]).toBe("| :--: | -----: |");
+		expect(result[2]).toBe("|  a   |   long |");
+	});
+
+	test("preserves right alignment", () => {
+		const input = ["| Name | Score |", "|---:|-----:|", "| Alice | 100 |"];
+		const result = alignTable(input);
+		expect(result[0]).toBe("|  Name | Score |");
+		expect(result[1]).toBe("| ----: | ----: |");
+		expect(result[2]).toBe("| Alice |   100 |");
+	});
+
+	test("preserves mixed alignment", () => {
+		const input = [
+			"| Left | Center | Right |",
+			"| :--- | :---: | ---: |",
+			"| l | center | rvalue |",
+		];
+		const result = alignTable(input);
+		expect(result[0]).toBe("| Left | Center |  Right |");
+		expect(result[1]).toBe("| :--- | :----: | -----: |");
+		expect(result[2]).toBe("| l    | center | rvalue |");
+	});
+
+	test("handles single column center", () => {
+		const input = ["| A |", "|:--:|", "| x |"];
+		const result = alignTable(input);
+		expect(result[0]).toBe("| A |");
+		expect(result[1]).toBe("| :-: |");
+		expect(result[2]).toBe("| x |");
+	});
+
+	test("handles table without separator (defaults left)", () => {
+		const input = ["| A | B |", "| a | b |"];
+		const result = alignTable(input);
+		expect(result[0]).toBe("| A | B |");
+		expect(result[1]).toBe("| a | b |");
+	});
 });
 
 describe("Diff Stability", () => {
