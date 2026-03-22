@@ -1,8 +1,18 @@
 import { describe, expect, test } from "bun:test";
 import { runPipeline } from "../src/engine";
 
-const cfg = { stripEmojis: true, alignTables: true, logMetrics: false };
-const cfgOff = { stripEmojis: false, alignTables: false, logMetrics: false };
+const cfg = {
+	stripEmojis: true,
+	alignTables: true,
+	concealmentAware: true,
+	logging: false,
+};
+const cfgOff = {
+	stripEmojis: false,
+	alignTables: false,
+	concealmentAware: false,
+	logging: false,
+};
 
 describe("Emoji Sanitizer", () => {
 	test("strips a single emoji", () => {
@@ -35,6 +45,16 @@ describe("Emoji Sanitizer", () => {
 		expect(runPipeline("  🚀  ", cfg)).toBe(
 			"[Only emojis received and redacted by opencode-fmt]",
 		);
+	});
+
+	test("returns redaction placeholder for emojis with newlines", () => {
+		expect(runPipeline("🚀 \n\n 🔥", cfg)).toBe(
+			"[Only emojis received and redacted by opencode-fmt]",
+		);
+	});
+
+	test("does NOT trigger redaction for plain whitespace messages", () => {
+		expect(runPipeline("   \n   ", cfg)).toBe("   \n   ");
 	});
 
 	test("preserves numbers and punctuation around emojis", () => {
@@ -132,5 +152,10 @@ describe("Emoji Sanitizer", () => {
 
 	test("does NOT strip emojis when stripEmojis is false", () => {
 		expect(runPipeline("Hello 👋 World", cfgOff)).toBe("Hello 👋 World");
+	});
+
+	test("does NOT format non-table lines starting with pipes", () => {
+		const input = "| This is just a line with a pipe\nSome other text";
+		expect(runPipeline(input, cfg)).toBe(input);
 	});
 });

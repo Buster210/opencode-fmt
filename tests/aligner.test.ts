@@ -22,9 +22,9 @@ describe("Table Aligner", () => {
 	test("fills missing columns in short rows", () => {
 		const input = ["| H1 | H2 |", "|---|---|", "| Single |"];
 		const result = alignTable(input);
-		expect(result[0]).toBe("| H1     | H2 |");
+		expect(result[0]).toBe("| H1     | H2  |");
 		expect(result[1]).toBe("| ------ | --- |");
-		expect(result[2]).toBe("| Single |    |");
+		expect(result[2]).toBe("| Single |     |");
 	});
 
 	test("handles empty input", () => {
@@ -62,21 +62,113 @@ describe("Table Aligner", () => {
 	test("handles single column center", () => {
 		const input = ["| A |", "|:--:|", "| x |"];
 		const result = alignTable(input);
-		expect(result[0]).toBe("| A |");
+		expect(result[0]).toBe("|  A  |");
 		expect(result[1]).toBe("| :-: |");
-		expect(result[2]).toBe("| x |");
+		expect(result[2]).toBe("|  x  |");
 	});
 
 	test("handles table without separator (defaults left)", () => {
 		const input = ["| A | B |", "| a | b |"];
 		const result = alignTable(input);
-		expect(result[0]).toBe("| A | B |");
-		expect(result[1]).toBe("| a | b |");
+		expect(result[0]).toBe("| A   | B   |");
+		expect(result[1]).toBe("| a   | b   |");
+	});
+
+	test("handles escaped pipes without splitting columns", () => {
+		const input = [
+			"| Header 1 | Header 2 |",
+			"| --- | --- |",
+			"| Value with \\| pipe | Next Col |",
+		];
+		const result = alignTable(input, true);
+		expect(result[2]).toContain("\\|");
+		const matches = result[2].match(/(?<!\\)\|/g);
+		expect(matches?.length).toBe(3);
+	});
+});
+
+describe("Concealment Aware Width Calculation", () => {
+	test("concealmentAware=true strips bold for width", () => {
+		const input = ["| Feature | Status |", "|---|---|", "| **bold** | Done |"];
+		const result = alignTable(input, true);
+		expect(result[0]).toBe("| Feature | Status |");
+		expect(result[1]).toBe("| ------- | ------ |");
+		expect(result[2]).toBe("| **bold**    | Done   |");
+	});
+
+	test("concealmentAware=true strips italic for width", () => {
+		const input = ["| Feature | Status |", "|---|---|", "| *italic* | Done |"];
+		const result = alignTable(input, true);
+		expect(result[2]).toBe("| *italic*  | Done   |");
+	});
+
+	test("concealmentAware=true strips underscore bold for width", () => {
+		const input = ["| Feature | Status |", "|---|---|", "| __bold__ | Done |"];
+		const result = alignTable(input, true);
+		expect(result[2]).toBe("| __bold__    | Done   |");
+	});
+
+	test("concealmentAware=true strips underscore italic for width", () => {
+		const input = ["| Feature | Status |", "|---|---|", "| _italic_ | Done |"];
+		const result = alignTable(input, true);
+		expect(result[2]).toBe("| _italic_  | Done   |");
+	});
+
+	test("concealmentAware=true strips strikethrough for width", () => {
+		const input = [
+			"| Feature | Status |",
+			"|---|---|",
+			"| ~~strike~~ | Done |",
+		];
+		const result = alignTable(input, true);
+		expect(result[2]).toBe("| ~~strike~~  | Done   |");
+	});
+
+	test("concealmentAware=false uses raw length", () => {
+		const input = ["| Feature | Status |", "|---|---|", "| **bold** | Done |"];
+		const result = alignTable(input, false);
+		expect(result[1]).toBe("| -------- | ------ |");
+		expect(result[2]).toBe("| **bold** | Done   |");
+	});
+
+	test("defaults to concealmentAware=true for backwards compatibility", () => {
+		const input = ["| A | B |", "|---|---|", "| **x** | y |"];
+		const result = alignTable(input);
+		expect(result).toEqual(alignTable(input, true));
+	});
+
+	test("mixed markdown in cells", () => {
+		const input = ["| Col1 | Col2 |", "|---|--- |", "| **bold** | *italic* |"];
+		const result = alignTable(input, true);
+		expect(result[2]).toBe("| **bold** | *italic* |");
+	});
+
+	test("concealmentAware=true should strip links for width", () => {
+		const input = [
+			"| Page | Link |",
+			"|---|---|",
+			"| Home | [Google](https://google.com) |",
+		];
+		const result = alignTable(input, true);
+		expect(result[0]).toBe("| Page | Link   |");
+		expect(result[1]).toBe("| ---- | ------ |");
+		expect(result[2]).toBe("| Home | [Google](https://google.com) |");
+	});
+
+	test("concealmentAware=true should strip escaped characters", () => {
+		const input = ["| A | B |", "|---|---|", "| \\* | \\*\\* |"];
+		const result = alignTable(input, true);
+		expect(result[2]).toBe("| \\*   | \\*\\*  |");
 	});
 });
 
 describe("Diff Stability", () => {
-	const cfg = { stripEmojis: false, alignTables: true, logMetrics: false };
+	const cfg = {
+		stripEmojis: false,
+		alignTables: true,
+		logging: false,
+		concealmentAware: true,
+	};
 
 	test("plain text with no tables passes through byte-identical", () => {
 		const input = "This is plain text.\nNo tables here.\nJust three lines.";
