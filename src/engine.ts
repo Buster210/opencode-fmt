@@ -1,7 +1,6 @@
 import type { PluginConfig } from "./config";
 import { alignTable } from "./table-aligner";
-
-const EMOJI_REGEX = /\p{Emoji_Presentation}|\p{Extended_Pictographic}|\u200d|\ufe0f|\u20e3|\u20e0|\p{RI}/gu;
+import { sanitizeEmojis } from "./emoji-sanitizer";
 
 export function runPipeline(text: string, config: PluginConfig): string {
   if (!text) return text;
@@ -24,7 +23,7 @@ export function runPipeline(text: string, config: PluginConfig): string {
     let processedLine = line;
 
     if (config.stripEmojis) {
-      processedLine = processedLine.replace(EMOJI_REGEX, "");
+      processedLine = sanitizeEmojis(processedLine);
     }
 
     const isTableRow = processedLine.includes("|");
