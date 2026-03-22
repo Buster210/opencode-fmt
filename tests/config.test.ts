@@ -1,19 +1,19 @@
 import {
-	describe,
-	test,
-	expect,
-	spyOn,
-	beforeEach,
 	afterEach,
+	beforeEach,
+	describe,
+	expect,
 	mock,
+	spyOn,
+	test,
 } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
-import { loadConfig, DEFAULT_CONFIG } from "../src/config";
+import { DEFAULT_CONFIG, loadConfig } from "../src/config";
 
 describe("Config Loader", () => {
 	const dir = "/fake/dir";
-	const configPath = path.join(dir, "config.json");
+	const _configPath = path.join(dir, "config.json");
 
 	beforeEach(() => {
 		spyOn(fs, "existsSync");
@@ -71,7 +71,7 @@ describe("Config Loader", () => {
 			}),
 		);
 
-		const config = loadConfig(dir) as any;
+		const config = loadConfig(dir) as Record<string, unknown>;
 		expect(config.ignoredPaths).toEqual(["node_modules"]);
 	});
 });

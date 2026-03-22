@@ -1,7 +1,7 @@
-import type { Plugin, Hooks } from "@opencode-ai/plugin";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Hooks, Plugin, PluginInput } from "@opencode-ai/plugin";
 import { loadConfig, type PluginConfig } from "./config";
 import { runPipeline } from "./engine";
 import { measureExecution } from "./metrics";
@@ -10,7 +10,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PLUGIN_DIR = path.join(__dirname, "..");
 
-export const OpenCodeFmt: Plugin = async (input) => {
+export type { PluginInput };
+
+export const OpenCodeFmt: Plugin = async (_input: PluginInput) => {
 	const logPath = path.join(PLUGIN_DIR, "opencode-fmt.log");
 
 	let config: PluginConfig;

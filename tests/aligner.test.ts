@@ -1,4 +1,4 @@
-import { describe, test, expect } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { runPipeline } from "../src/engine";
 import { alignTable } from "../src/table-aligner";
 
@@ -49,16 +49,13 @@ describe("Diff Stability", () => {
 		const result = runPipeline(input, cfg);
 		const lines = result.split("\n");
 
-		// Surrounding context must be byte-identical
 		expect(lines[0]).toBe(before);
 		expect(lines[lines.length - 1]).toBe(after);
 
-		// Table lines must be padded (changed), not equal to raw input
 		const rawTableLines = table.split("\n");
 		const resultTableLines = lines.slice(1, lines.length - 1);
 		expect(resultTableLines).not.toEqual(rawTableLines);
 
-		// But cell content must still be present — just padded
 		expect(resultTableLines[0]).toContain("A");
 		expect(resultTableLines[0]).toContain("B");
 	});

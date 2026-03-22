@@ -12,7 +12,7 @@ export function alignTable(rows: string[]): string[] {
 		if (trimmedRow.endsWith("|")) trimmedRow = trimmedRow.slice(0, -1);
 
 		const cells = trimmedRow.split("|").map((c) => c.trim());
-		const isSeparator = row.includes("---");
+		const isSeparator = cells.every((c) => /^:?-+:?$/.test(c));
 
 		tableData[i] = { cells, isSeparator };
 

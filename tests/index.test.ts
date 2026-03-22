@@ -1,29 +1,34 @@
 import {
-	describe,
-	test,
-	expect,
-	spyOn,
-	beforeEach,
 	afterEach,
+	beforeEach,
+	describe,
+	expect,
 	mock,
+	spyOn,
+	test,
 } from "bun:test";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
-import { OpenCodeFmt } from "../src/index";
 import { DEFAULT_CONFIG } from "../src/config";
+import { OpenCodeFmt, type PluginInput } from "../src/index";
 
 describe("Plugin Entry (index.ts)", () => {
 	const mockInput = {
 		directory: "/fake/dir",
-		client: {} as any,
-		project: {} as any,
+		client: {} as unknown,
+		project: {} as unknown,
 		worktree: "",
 		serverUrl: new URL("http://localhost"),
-		$: {} as any,
+		$: {} as unknown,
 	};
 
+	type TextCompleteHook = (
+		arg0: unknown,
+		arg1: { text: string },
+	) => Promise<void> | void;
+
 	beforeEach(() => {
-		spyOn(fsp, "appendFile").mockResolvedValue(undefined as any);
+		spyOn(fsp, "appendFile").mockResolvedValue(undefined as undefined);
 		spyOn(fs, "existsSync");
 		spyOn(fs, "readFileSync");
 	});
@@ -38,7 +43,7 @@ describe("Plugin Entry (index.ts)", () => {
 			JSON.stringify({ ...DEFAULT_CONFIG, logging: true }),
 		);
 
-		const hooks = await OpenCodeFmt(mockInput);
+		const hooks = await OpenCodeFmt(mockInput as PluginInput);
 
 		expect(hooks).toBeDefined();
 		expect(typeof hooks["experimental.text.complete"]).toBe("function");
@@ -51,7 +56,7 @@ describe("Plugin Entry (index.ts)", () => {
 	test("throws error when initializing with missing config", async () => {
 		spyOn(fs, "existsSync").mockReturnValue(false);
 
-		await expect(OpenCodeFmt(mockInput)).rejects.toThrow(
+		await expect(OpenCodeFmt(mockInput as PluginInput)).rejects.toThrow(
 			/Configuration file "config.json" is missing/,
 		);
 
@@ -67,8 +72,8 @@ describe("Plugin Entry (index.ts)", () => {
 			JSON.stringify({ stripEmojis: true, logging: true }),
 		);
 
-		const hooks = await OpenCodeFmt(mockInput);
-		const textHook = hooks["experimental.text.complete"] as Function;
+		const hooks = await OpenCodeFmt(mockInput as PluginInput);
+		const textHook = hooks["experimental.text.complete"] as TextCompleteHook;
 
 		const hookOutput = { text: "Hello 🚀 World" };
 
@@ -93,8 +98,8 @@ describe("Plugin Entry (index.ts)", () => {
 			JSON.stringify({ stripEmojis: true, logging: true }),
 		);
 
-		const hooks = await OpenCodeFmt(mockInput);
-		const textHook = hooks["experimental.text.complete"] as Function;
+		const hooks = await OpenCodeFmt(mockInput as PluginInput);
+		const textHook = hooks["experimental.text.complete"] as TextCompleteHook;
 
 		const hookOutput = { text: "No emojis here" };
 
@@ -113,11 +118,11 @@ describe("Plugin Entry (index.ts)", () => {
 			JSON.stringify({ logging: false }),
 		);
 
-		const hooks = await OpenCodeFmt(mockInput);
-		const appendSpy = fsp.appendFile as any;
+		const hooks = await OpenCodeFmt(mockInput as PluginInput);
+		const appendSpy = fsp.appendFile as { mockClear: () => void };
 		appendSpy.mockClear();
 
-		const textHook = hooks["experimental.text.complete"] as Function;
+		const textHook = hooks["experimental.text.complete"] as TextCompleteHook;
 		await textHook({}, { text: "Hello" });
 
 		expect(fsp.appendFile).not.toHaveBeenCalled();
@@ -129,8 +134,8 @@ describe("Plugin Entry (index.ts)", () => {
 			JSON.stringify({ logging: true }),
 		);
 
-		const hooks = await OpenCodeFmt(mockInput);
-		const textHook = hooks["experimental.text.complete"] as Function;
+		const hooks = await OpenCodeFmt(mockInput as PluginInput);
+		const textHook = hooks["experimental.text.complete"] as TextCompleteHook;
 
 		await textHook({}, { text: "Hello" });
 
@@ -145,10 +150,12 @@ describe("Plugin Entry (index.ts)", () => {
 		spyOn(fs, "readFileSync").mockReturnValue(
 			JSON.stringify({ logging: true }),
 		);
-		(fsp.appendFile as any).mockRejectedValueOnce(new Error("Disk Full"));
+		(
+			fsp.appendFile as { mockRejectedValueOnce: (err: Error) => void }
+		).mockRejectedValueOnce(new Error("Disk Full"));
 
-		const hooks = await OpenCodeFmt(mockInput);
-		const textHook = hooks["experimental.text.complete"] as Function;
+		const hooks = await OpenCodeFmt(mockInput as PluginInput);
+		const textHook = hooks["experimental.text.complete"] as TextCompleteHook;
 
 		const hookOutput = { text: "Hello" };
 		await textHook({}, hookOutput);
@@ -162,7 +169,7 @@ describe("Plugin Entry (index.ts)", () => {
 			throw new Error("Critical FS Error");
 		});
 
-		await expect(OpenCodeFmt(mockInput)).rejects.toThrow(
+		await expect(OpenCodeFmt(mockInput as PluginInput)).rejects.toThrow(
 			/\[opencode-fmt\] Failed to parse config\.json: Critical FS Error/,
 		);
 

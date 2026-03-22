@@ -1,6 +1,6 @@
 import type { PluginConfig } from "./config";
-import { alignTable } from "./table-aligner";
 import { sanitizeEmojis } from "./emoji-sanitizer";
+import { alignTable } from "./table-aligner";
 
 export function runPipeline(text: string, config: PluginConfig): string {
 	if (!text) return text;
@@ -13,8 +13,8 @@ export function runPipeline(text: string, config: PluginConfig): string {
 
 	const flushTable = () => {
 		if (tableBuffer.length > 0) {
-			const aligned = alignTable(tableBuffer);
-			resultLines.push(...aligned);
+			const output = config.alignTables ? alignTable(tableBuffer) : tableBuffer;
+			resultLines.push(...output);
 			tableBuffer = [];
 		}
 	};
@@ -26,7 +26,7 @@ export function runPipeline(text: string, config: PluginConfig): string {
 			processedLine = sanitizeEmojis(processedLine);
 		}
 
-		const isTableRow = processedLine.includes("|");
+		const isTableRow = processedLine.trim().startsWith("|");
 
 		if (isTableRow) {
 			isInTable = true;
