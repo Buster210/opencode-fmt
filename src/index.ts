@@ -1,13 +1,14 @@
 import type { Plugin, Hooks } from "@opencode-ai/plugin";
 import fs from "node:fs";
 import path from "node:path";
-import { loadConfig } from "./config";
+import { loadConfig, type PluginConfig } from "./config";
 import { runPipeline } from "./engine";
+import { measureExecution } from "./metrics";
 
 export const OpenCodeFmt: Plugin = async (input) => {
   const logPath = path.join(input.directory, "opencode-fmt.log");
 
-  let config;
+  let config: PluginConfig;
   try {
     config = loadConfig(input.directory);
     const bootMsg = `[opencode-fmt] ${new Date().toLocaleString()} | Plugin Started | Config: ${JSON.stringify(config)}\n`;
@@ -21,7 +22,16 @@ export const OpenCodeFmt: Plugin = async (input) => {
   return {
     "experimental.text.complete": async (_hookInput, hookOutput) => {
       const rawText = hookOutput.text || "";
-      const processedText = runPipeline(rawText, config);
+      
+      const { result: processedText, duration } = measureExecution(
+        () => runPipeline(rawText, config),
+        "opencode-fmt"
+      );
+
+      if (config?.logMetrics) {
+        console.log(`[opencode-fmt] Processed in ${duration}ms`);
+      }
+
       hookOutput.text = processedText;
 
       try {
