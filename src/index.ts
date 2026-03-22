@@ -23,14 +23,11 @@ export const OpenCodeFmt: Plugin = async (input) => {
     "experimental.text.complete": async (_hookInput, hookOutput) => {
       const rawText = hookOutput.text || "";
       
-      const { result: processedText, duration } = measureExecution(
+      const processedText = measureExecution(
         () => runPipeline(rawText, config),
-        "opencode-fmt"
+        "Processed",
+        config?.logMetrics
       );
-
-      if (config?.logMetrics) {
-        console.log(`[opencode-fmt] Processed in ${duration}ms`);
-      }
 
       hookOutput.text = processedText;
 
