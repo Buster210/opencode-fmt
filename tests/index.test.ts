@@ -83,4 +83,17 @@ describe("Plugin Entry (index.ts)", () => {
       expect.stringContaining("Response: \"No emojis here\"")
     );
   });
+
+  test("hook logs performance metrics when logMetrics is true", async () => {
+    spyOn(fs, "existsSync").mockReturnValue(true);
+    spyOn(fs, "readFileSync").mockReturnValue(JSON.stringify({ logMetrics: true }));
+    const consoleSpy = spyOn(console, "log").mockImplementation(() => {});
+
+    const hooks = await OpenCodeFmt(mockInput);
+    const textHook = hooks["experimental.text.complete"] as Function;
+    
+    await textHook({}, { text: "Hello" });
+
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("[opencode-fmt] Processed in"));
+  });
 });
