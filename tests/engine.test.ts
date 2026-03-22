@@ -100,7 +100,13 @@ describe("Emoji Sanitizer", () => {
 
   test("strips emojis from markdown tables", () => {
     const input = "| Col 1 🍎 | Col 2 🍌 |\n|---|---|\n| Val 1 🟢 | Val 2 🔴 |";
-    const expected = "| Col 1  | Col 2  |\n|---|---|\n| Val 1  | Val 2  |";
+    const expected = "| Col 1 | Col 2 |\n| ----- | ----- |\n| Val 1 | Val 2 |";
+    expect(runPipeline(input, cfg)).toBe(expected);
+  });
+
+  test("flushes table when followed by non-table text", () => {
+    const input = "| Col |\n|---|\n| Val |\n\nNormal text";
+    const expected = "| Col |\n| --- |\n| Val |\n\nNormal text";
     expect(runPipeline(input, cfg)).toBe(expected);
   });
 
