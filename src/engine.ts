@@ -8,6 +8,16 @@ export function runPipeline(text: string, config: PluginConfig): string {
   const lines = text.split("\n");
   const resultLines: string[] = [];
 
+  let isInTable = false;
+  let tableBuffer: string[] = [];
+
+  const flushTable = () => {
+    if (tableBuffer.length > 0) {
+      resultLines.push(...tableBuffer);
+      tableBuffer = [];
+    }
+  };
+
   for (const line of lines) {
     let processedLine = line;
 
@@ -15,8 +25,21 @@ export function runPipeline(text: string, config: PluginConfig): string {
       processedLine = processedLine.replace(EMOJI_REGEX, "");
     }
 
-    resultLines.push(processedLine);
+    const isTableRow = processedLine.includes("|");
+
+    if (isTableRow) {
+      isInTable = true;
+      tableBuffer.push(processedLine);
+    } else {
+      if (isInTable) {
+        flushTable();
+        isInTable = false;
+      }
+      resultLines.push(processedLine);
+    }
   }
+
+  flushTable();
 
   const result = resultLines.join("\n");
 

@@ -22,7 +22,6 @@ export const OpenCodeFmt: Plugin = async (input) => {
     "experimental.text.complete": async (_hookInput, hookOutput) => {
       const rawText = hookOutput.text || "";
       const processedText = runPipeline(rawText, config);
-      
       hookOutput.text = processedText;
 
       try {
