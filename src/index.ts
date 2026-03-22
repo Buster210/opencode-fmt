@@ -1,5 +1,5 @@
 import type { Plugin, Hooks } from "@opencode-ai/plugin";
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { loadConfig, type PluginConfig } from "./config";
 import { runPipeline } from "./engine";
@@ -12,10 +12,10 @@ export const OpenCodeFmt: Plugin = async (input) => {
   try {
     config = loadConfig(input.directory);
     const bootMsg = `[opencode-fmt] ${new Date().toLocaleString()} | Plugin Started | Config: ${JSON.stringify(config)}\n`;
-    fs.appendFileSync(logPath, bootMsg);
+    await fs.appendFile(logPath, bootMsg).catch(() => {});
   } catch (err) {
     const fatalMsg = `[opencode-fmt] ${new Date().toLocaleString()} | FATAL STARTUP ERROR: ${err instanceof Error ? err.message : String(err)}\n`;
-    fs.appendFileSync(logPath, fatalMsg);
+    await fs.appendFile(logPath, fatalMsg).catch(() => {});
     throw err;
   }
 
@@ -41,10 +41,11 @@ export const OpenCodeFmt: Plugin = async (input) => {
           logMsg = `[opencode-fmt] ${timestamp} | Hook triggered | Raw: ${JSON.stringify(rawText)} | Cleaned: ${JSON.stringify(processedText)}\n`;
         }
 
-        fs.appendFileSync(logPath, logMsg);
+        fs.appendFile(logPath, logMsg).catch(() => {});
       } catch (_) {}
     }
   } as Hooks;
 };
 
 export default OpenCodeFmt;
+

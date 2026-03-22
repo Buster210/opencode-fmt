@@ -1,5 +1,6 @@
 import { describe, test, expect, spyOn, beforeEach, afterEach, mock } from "bun:test";
 import fs from "node:fs";
+import fsp from "node:fs/promises";
 import { OpenCodeFmt } from "../src/index";
 import { DEFAULT_CONFIG } from "../src/config";
 
@@ -14,7 +15,7 @@ describe("Plugin Entry (index.ts)", () => {
   };
 
   beforeEach(() => {
-    spyOn(fs, "appendFileSync").mockImplementation(() => {});
+    spyOn(fsp, "appendFile").mockResolvedValue(undefined as any);
     spyOn(fs, "existsSync");
     spyOn(fs, "readFileSync");
   });
@@ -31,7 +32,7 @@ describe("Plugin Entry (index.ts)", () => {
     
     expect(hooks).toBeDefined();
     expect(typeof hooks["experimental.text.complete"]).toBe("function");
-    expect(fs.appendFileSync).toHaveBeenCalledWith(
+    expect(fsp.appendFile).toHaveBeenCalledWith(
       expect.stringContaining("opencode-fmt.log"),
       expect.stringContaining("Plugin Started")
     );
@@ -42,7 +43,7 @@ describe("Plugin Entry (index.ts)", () => {
 
     await expect(OpenCodeFmt(mockInput)).rejects.toThrow(/Configuration file "config.json" is missing/);
     
-    expect(fs.appendFileSync).toHaveBeenCalledWith(
+    expect(fsp.appendFile).toHaveBeenCalledWith(
       expect.stringContaining("opencode-fmt.log"),
       expect.stringContaining("FATAL STARTUP ERROR")
     );
@@ -60,7 +61,7 @@ describe("Plugin Entry (index.ts)", () => {
     await textHook({}, hookOutput);
 
     expect(hookOutput.text).toBe("Hello  World");
-    expect(fs.appendFileSync).toHaveBeenCalledWith(
+    expect(fsp.appendFile).toHaveBeenCalledWith(
       expect.stringContaining("opencode-fmt.log"),
       expect.stringContaining("Raw: \"Hello 🚀 World\" | Cleaned: \"Hello  World\"")
     );
@@ -78,7 +79,7 @@ describe("Plugin Entry (index.ts)", () => {
     await textHook({}, hookOutput);
 
     expect(hookOutput.text).toBe("No emojis here");
-    expect(fs.appendFileSync).toHaveBeenCalledWith(
+    expect(fsp.appendFile).toHaveBeenCalledWith(
       expect.stringContaining("opencode-fmt.log"),
       expect.stringContaining("Response: \"No emojis here\"")
     );
@@ -97,3 +98,4 @@ describe("Plugin Entry (index.ts)", () => {
     expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("[opencode-fmt] Processed in"));
   });
 });
+
