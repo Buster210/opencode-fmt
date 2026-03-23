@@ -19,8 +19,6 @@ A unified text optimization plugin for **OpenCode** that sanitizes emojis and fo
 
 ## Quick Start
 
-## Plugin Configuration
-
 Add the plugin name to your OpenCode config file `plugins` section in `~/.config/opencode/config.json`:
 
 ```json
@@ -31,7 +29,7 @@ Add the plugin name to your OpenCode config file `plugins` section in `~/.config
 }
 ```
 
-### Configuration
+## Plugin Configuration
 
 The plugin automatically initializes a default configuration at `~/.config/opencode/fmt/config.json` on its first run if it doesn't already exist.
 
