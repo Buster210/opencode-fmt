@@ -17,13 +17,12 @@ export const DEFAULT_CONFIG: PluginConfig = {
 };
 
 export function getConfigDir(): string {
-	const configDir = path.join(os.homedir(), ".config", "opencode", "fmt");
-	fs.mkdirSync(configDir, { recursive: true });
-	return configDir;
+	return path.join(os.homedir(), ".config", "opencode", "fmt");
 }
 
 export function loadConfig(): PluginConfig {
 	const configDir = getConfigDir();
+	fs.mkdirSync(configDir, { recursive: true });
 	const configPath = path.join(configDir, "config.json");
 
 	if (!fs.existsSync(configPath)) {
