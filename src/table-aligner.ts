@@ -104,4 +104,3 @@ export function alignTable(
 		return `| ${paddedCells.join(" | ")} |`;
 	});
 }
-

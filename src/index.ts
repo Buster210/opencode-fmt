@@ -16,11 +16,19 @@ export const OpenCodeFmt: Plugin = async (_input: PluginInput) => {
 		config = loadConfig();
 		if (config.logging) {
 			const bootMsg = `[opencode-fmt] ${new Date().toLocaleString()} | Plugin Started | Config: ${JSON.stringify(config)}\n`;
-			await fs.appendFile(logPath, bootMsg).catch(() => {});
+			await fs
+				.appendFile(logPath, bootMsg)
+				.catch((err) =>
+					console.error("[opencode-fmt] Failed to write boot log:", err),
+				);
 		}
 	} catch (err) {
 		const fatalMsg = `[opencode-fmt] ${new Date().toLocaleString()} | FATAL STARTUP ERROR: ${err instanceof Error ? err.message : String(err)}\n`;
-		await fs.appendFile(logPath, fatalMsg).catch(() => {});
+		await fs
+			.appendFile(logPath, fatalMsg)
+			.catch((err) =>
+				console.error("[opencode-fmt] Failed to write fatal error log:", err),
+			);
 		throw err;
 	}
 
@@ -40,8 +48,14 @@ export const OpenCodeFmt: Plugin = async (_input: PluginInput) => {
 					} else {
 						logMsg = `[opencode-fmt] ${timestamp} | Duration: ${duration}ms | Hook triggered | Raw: ${JSON.stringify(rawText)} | Cleaned: ${JSON.stringify(processedText)}\n`;
 					}
-					await fs.appendFile(logPath, logMsg).catch(() => {});
-				} catch (_) {}
+					await fs
+						.appendFile(logPath, logMsg)
+						.catch((err) =>
+							console.error("[opencode-fmt] Failed to write hook log:", err),
+						);
+				} catch (err) {
+					console.error("[opencode-fmt] Logging operation failed:", err);
+				}
 			}
 		},
 	} as Hooks;
