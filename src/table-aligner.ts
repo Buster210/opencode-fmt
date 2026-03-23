@@ -45,9 +45,9 @@ function getVisualWidth(text: string): number {
 		.replace(/`([^`]+)`/g, "$1");
 	return processed.length;
 }
-export function alignTableWithConfig(
+export function alignTable(
 	rows: string[],
-	concealmentAware: boolean,
+	concealmentAware: boolean = true,
 ): string[] {
 	const rowCount = rows.length;
 	if (rowCount === 0) return rows;
@@ -104,9 +104,4 @@ export function alignTableWithConfig(
 		return `| ${paddedCells.join(" | ")} |`;
 	});
 }
-export function alignTable(
-	rows: string[],
-	concealmentAware: boolean = true,
-): string[] {
-	return alignTableWithConfig(rows, concealmentAware);
-}
+
