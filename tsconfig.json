@@ -7,9 +7,7 @@
 		"outDir": "./dist",
 		"rootDir": "./src",
 		"declaration": true,
-		"skipLibCheck": true,
-		"allowJs": true,
-		"esModuleInterop": true
+		"skipLibCheck": true
 	},
 	"include": ["src"]
 }
