@@ -4,3 +4,4 @@ dist
 *.log
 config.json
 coverage
+.DS_Store
