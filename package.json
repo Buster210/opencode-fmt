@@ -7,6 +7,20 @@
 		".": "./dist/index.js"
 	},
 	"private": false,
+	"keywords": [
+		"opencode",
+		"plugin",
+		"markdown",
+		"formatter",
+		"emoji-stripper",
+		"table-align",
+		"text-optimization",
+		"llm",
+		"ai-agent",
+		"low-latency",
+		"bun",
+		"emoji"
+	],
 	"packageManager": "bun@1.3.11",
 	"engines": {
 		"bun": ">=1.3.11"
