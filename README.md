@@ -2,6 +2,7 @@
 
 [![Bun Version](https://img.shields.io/badge/Bun-%3E%3D1.3.11-blue?logo=bun&logoColor=white)](https://bun.sh)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/Buster210/opencode-fmt)
 
 A unified text optimization plugin for **OpenCode** that sanitizes emojis and formats markdown tables. Built for high-performance pipelines where minimal latency is a requirement.
 
